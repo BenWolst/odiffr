@@ -111,7 +111,8 @@ result$diff_output
 
 ### Threshold
 
-The threshold parameter (0-1) controls colour sensitivity. Lower values are more
+The threshold parameter (0-1) is a per-pixel colour tolerance: a pixel that
+changed by less than the threshold is not counted at all. Lower values are more
 precise:
 
 ```{r eval=FALSE}
@@ -120,7 +121,28 @@ result <- compare_images("img1.png", "img2.png", threshold = 0.01)
 
 # More lenient (ignore minor colour variations)
 result <- compare_images("img1.png", "img2.png", threshold = 0.2)
+
+# Count every changed pixel
+result <- compare_images("img1.png", "img2.png", threshold = 0)
 ```
+
+A non-zero threshold can hide real changes. Odiff compares pixels by their
+difference in the YIQ colour space, which weighs brightness more than hue.
+For a change in grey level, the largest change that is ignored is about
+`264 * threshold` levels on the 0 to 255 scale:
+
+| `threshold` | Largest grey change ignored |
+|---|---|
+| 0.1 (the default) | 26 levels |
+| 0.05 | 13 levels |
+| 0.01 | 2 levels |
+| 0 | none |
+
+At the default of 0.1, a series colour changed from `#D95F02` to `#D96F02`,
+or a hairline added to a plot (drawn as faint grey pixels), counts no pixels
+at all. When every
+changed pixel must count, use `threshold = 0`, and accept a limited number of
+changed pixels with `max_diff_percent` or `max_diff_pixels` instead.
 
 ### Antialiasing
 
@@ -129,6 +151,10 @@ Ignore antialiased pixels that often differ between renders:
 ```{r eval=FALSE}
 result <- compare_images("img1.png", "img2.png", antialiasing = TRUE)
 ```
+
+Real changes have antialiased edges too, so this also hides part of them: it
+can halve the pixels counted for a removed data point or a changed digit, and
+it skips some pixels of a flat colour change even with `threshold = 0`.
 
 ### Ignore Regions
 

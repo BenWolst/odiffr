@@ -25,6 +25,11 @@
   compares images as they would look on a white background: a fully
   transparent pixel matches opaque white, and a change in transparency alone
   is only detected when it changes how the pixel looks on white.
+* The documentation of `threshold` and `antialiasing` now explains what they
+  ignore: `threshold` is a per-pixel colour tolerance under which changed
+  pixels are not counted at all (at the default 0.1, a grey change of up to
+  26 levels, or a hairline added to a plot), and
+  `antialiasing = TRUE` can also skip part of a real change.
 
 ## Bug fixes
 

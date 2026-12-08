@@ -33,11 +33,14 @@ replaced by \code{.png}, and a path with no extension gets \code{.png} appended
 (both with a warning). If \code{NULL}, no diff image is created. No diff image
 is written when the images match.}
 
-\item{threshold}{Numeric; colour difference threshold between 0.0 and 1.0.
-Lower values are more precise. Default is 0.1.}
+\item{threshold}{Numeric; per-pixel colour difference threshold between
+0.0 and 1.0. Lower values are more precise. Default is 0.1. Pixels that
+differ by less are not counted, even if they changed; use 0 to count
+every changed pixel. See "Threshold and antialiasing".}
 
-\item{antialiasing}{Logical; if \code{TRUE}, ignore antialiased pixels.
-Default is \code{FALSE}.}
+\item{antialiasing}{Logical; if \code{TRUE}, ignore pixels that odiff judges to
+be antialiasing, which can include parts of real changes. Default is
+\code{FALSE}.}
 
 \item{fail_on_layout}{Logical; if \code{TRUE}, fail immediately if images have
 different dimensions. Default is \code{FALSE}.
@@ -143,6 +146,36 @@ match, which nothing in their output distinguishes from a real match.
 \code{odiff_run()} warns once per session when it finds one of these versions;
 use odiff 4.3.4 or later (4.5.0 or later is recommended).
 }
+\section{Threshold and antialiasing}{
+
+\code{threshold} is a per-pixel colour tolerance, not a share of pixels. odiff
+measures the difference between two pixels in the YIQ colour space and
+counts the pixel only if the difference is more than
+\code{35215 * threshold^2}, where 35215 is the difference between black and
+white. A pixel that changed by less is treated as unchanged, so a non-zero
+threshold can hide real changes. For a change in grey level the largest
+ignored change is about \code{264 * threshold} levels on the 0 to 255 scale:\tabular{ll}{
+   \code{threshold} \tab Largest grey change ignored \cr
+   0.1 (the default) \tab 26 levels \cr
+   0.05 \tab 13 levels \cr
+   0.01 \tab 2 levels \cr
+   0 \tab none \cr
+}
+
+
+Brightness weighs more than hue, so a colour change can be ignored even
+when one channel changes more than that: at 0.1, a series colour changed
+from \verb{#D95F02} to \verb{#D96F02}, or a hairline added to a plot (drawn as faint
+grey pixels), counts no pixels at all. Use \code{threshold = 0} when every changed pixel must
+count, and \code{max_diff_percent} or \code{max_diff_pixels} to accept a limited
+number of changed pixels instead.
+
+\code{antialiasing = TRUE} also skips pixels that look like the smoothed edges
+of shapes and text. Real changes have such edges too: it can halve the
+pixels counted for a removed data point or a changed digit, and it skips
+some pixels of a flat colour change even with \code{threshold = 0}.
+}
+
 \section{Transparency}{
 
 odiff composites each pixel onto a white background before comparing, so

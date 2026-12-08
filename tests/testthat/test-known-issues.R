@@ -146,3 +146,36 @@ test_that("pixels are compared after compositing onto white", {
   expect_false(same(black, clear_black))
   expect_false(same(red, half_red))
 })
+
+# Threshold ------------------------------------------------------------------------
+
+test_that("threshold ignores grey shifts up to about 264 * threshold levels", {
+  skip_if_no_odiff()
+
+  base <- write_solid_png(c(128, 128, 128))
+  counted <- function(shift, threshold) {
+    other <- write_solid_png(rep(128 + shift, 3))
+    !compare_images(base, other, threshold = threshold)$match
+  }
+
+  # Largest shift ignored: 26 levels at 0.1, 13 at 0.05, 2 at 0.01
+  expect_false(counted(26, 0.1))
+  expect_true(counted(27, 0.1))
+  expect_false(counted(13, 0.05))
+  expect_true(counted(14, 0.05))
+  expect_false(counted(2, 0.01))
+  expect_true(counted(3, 0.01))
+  # Any change counts at threshold 0
+  expect_true(counted(1, 0))
+})
+
+test_that("threshold 0.1 ignores a 16-level change in green", {
+  skip_if_no_odiff()
+
+  # #D95F02 against #D96F02
+  orange <- write_solid_png(c(0xD9, 0x5F, 0x02))
+  lighter <- write_solid_png(c(0xD9, 0x6F, 0x02))
+
+  expect_true(compare_images(orange, lighter, threshold = 0.1)$match)
+  expect_false(compare_images(orange, lighter, threshold = 0)$match)
+})

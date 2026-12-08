@@ -10,10 +10,13 @@
 #'   replaced by `.png`, and a path with no extension gets `.png` appended
 #'   (both with a warning). If `NULL`, no diff image is created. No diff image
 #'   is written when the images match.
-#' @param threshold Numeric; colour difference threshold between 0.0 and 1.0.
-#'   Lower values are more precise. Default is 0.1.
-#' @param antialiasing Logical; if `TRUE`, ignore antialiased pixels.
-#'   Default is `FALSE`.
+#' @param threshold Numeric; per-pixel colour difference threshold between
+#'   0.0 and 1.0. Lower values are more precise. Default is 0.1. Pixels that
+#'   differ by less are not counted, even if they changed; use 0 to count
+#'   every changed pixel. See "Threshold and antialiasing".
+#' @param antialiasing Logical; if `TRUE`, ignore pixels that odiff judges to
+#'   be antialiasing, which can include parts of real changes. Default is
+#'   `FALSE`.
 #' @param fail_on_layout Logical; if `TRUE`, fail immediately if images have
 #'   different dimensions. Default is `FALSE`.
 #'   Images of different dimensions never match and are reported as
@@ -103,6 +106,8 @@
 #' match, which nothing in their output distinguishes from a real match.
 #' `odiff_run()` warns once per session when it finds one of these versions;
 #' use odiff 4.3.4 or later (4.5.0 or later is recommended).
+#'
+#' @inheritSection compare_images Threshold and antialiasing
 #'
 #' @inheritSection compare_images Transparency
 #'
