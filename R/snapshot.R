@@ -413,7 +413,11 @@ compare_file_odiff <- function(threshold = 0.1,
 #' from blue to green, must fail. With the `"default"` settings the
 #' anti-aliasing-only differences fail (5 to 439 differing pixels); with
 #' `"screenshot"` they pass, except a 0.5 px shift of a bordered shape (2
-#' pixels), which `"cross_platform"` passes too. A blue to green recolouring
+#' pixels), which `"cross_platform"` passes too. odiff 4.5.1 and later
+#' excuse fewer pixels as anti-aliasing (dmtrKovalenko/odiff#188), so these
+#' sub-pixel shifts of a bordered shape leave a few differing pixels (1 to 7
+#' in the calibration) with `"screenshot"` and `"cross_platform"`; add
+#' `max_diff_pixels` to accept them. A blue to green recolouring
 #' is detected up to a threshold of 0.14, which is why `"screenshot"` keeps
 #' 0.1; a black patch turning `#303030` is caught by `"screenshot"` and
 #' missed by `"cross_platform"`. The calibration is part of the package's

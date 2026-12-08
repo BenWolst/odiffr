@@ -59,7 +59,11 @@ while a new 10 x 10 pixel element, or a 10 x 10 pixel patch recoloured
 from blue to green, must fail. With the \code{"default"} settings the
 anti-aliasing-only differences fail (5 to 439 differing pixels); with
 \code{"screenshot"} they pass, except a 0.5 px shift of a bordered shape (2
-pixels), which \code{"cross_platform"} passes too. A blue to green recolouring
+pixels), which \code{"cross_platform"} passes too. odiff 4.5.1 and later
+excuse fewer pixels as anti-aliasing (dmtrKovalenko/odiff#188), so these
+sub-pixel shifts of a bordered shape leave a few differing pixels (1 to 7
+in the calibration) with \code{"screenshot"} and \code{"cross_platform"}; add
+\code{max_diff_pixels} to accept them. A blue to green recolouring
 is detected up to a threshold of 0.14, which is why \code{"screenshot"} keeps
 0.1; a black patch turning \verb{#303030} is caught by \code{"screenshot"} and
 missed by \code{"cross_platform"}. The calibration is part of the package's
