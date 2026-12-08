@@ -372,6 +372,37 @@
   is.na(ver) || utils::compareVersion(ver, version) < 0
 }
 
+# odiff 4.3.0 to 4.3.3 decode the two images on two threads that allocate from
+# one allocator that is not thread-safe. The decoded images can then share
+# memory, and images that differ are intermittently reported as a match
+# (exit code 0, the same output as a real match). Fixed in odiff 4.3.4.
+odiff_false_match_url <- "https://github.com/dmtrKovalenko/odiff/pull/169"
+
+# Does odiff `version` have the false-match bug? FALSE if unknown.
+odiff_false_match_bug <- function(version) {
+  if (length(version) != 1 || is.na(version)) return(FALSE)
+  v <- tryCatch(numeric_version(version), error = function(e) NULL)
+  !is.null(v) && v >= "4.3.0" && v < "4.3.4"
+}
+
+# Warn, once per session for each version, when the odiff binary has the
+# false-match bug. Returns TRUE (invisibly) if it warned.
+warn_false_match_odiff <- function(version = odiff_version()) {
+  if (!odiff_false_match_bug(version) ||
+      version %in% .odiffr_env$false_match_warned) {
+    return(invisible(FALSE))
+  }
+  .odiffr_env$false_match_warned <- c(.odiffr_env$false_match_warned, version)
+  warning(
+    "odiff ", version, " can intermittently report images that differ as a ",
+    "match (a bug in odiff 4.3.0 to 4.3.3, fixed in odiff 4.3.4; see ",
+    odiff_false_match_url, "). Update odiff, e.g. with install_odiff(). ",
+    "(Shown once per session.)",
+    call. = FALSE
+  )
+  invisible(TRUE)
+}
+
 # Image dimensions (width, height) without decoding, or NULL if unknown.
 # PNG is read from its IHDR header; other formats use magick if installed.
 .image_dimensions <- function(path) {

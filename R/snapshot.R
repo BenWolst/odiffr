@@ -119,6 +119,10 @@
 #'   [expect_images_match()] for comparing against a baseline file that you
 #'   manage yourself, [testthat::expect_snapshot_file()].
 #'
+#' @inheritSection compare_images Threshold and antialiasing
+#'
+#' @inheritSection compare_images Transparency
+#'
 #' @export
 #'
 #' @examples
@@ -257,6 +261,10 @@ expect_snapshot_image <- function(x,
 #'
 #' @seealso [expect_snapshot_image()], [odiff_preset()],
 #'   [snapshot_report()] for reviewing failed snapshots on CI.
+#'
+#' @inheritSection compare_images Threshold and antialiasing
+#'
+#' @inheritSection compare_images Transparency
 #'
 #' @export
 #'
