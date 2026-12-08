@@ -1,5 +1,11 @@
 # odiffr (development version)
 
+## Breaking changes
+
+* odiffr now requires R >= 4.2.0 (previously 4.1.0). ggplot2, used for plot
+  comparisons and snapshots, needs S7, which requires R 4.2.0, so R 4.1
+  could no longer install the packages odiffr is tested with.
+
 ## New features
 
 * `compare_images()` gains `max_diff_percent` and `max_diff_pixels`, an
