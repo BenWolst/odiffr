@@ -106,6 +106,8 @@ message reported by odiff (or by odiffr, e.g. on timeout).}
 \item{img2}{Character; path to second image.}
 \item{diff_output}{Character or \code{NULL}; path to diff image if created.}
 \item{duration}{Numeric; time elapsed in seconds.}
+\item{odiff_version}{Character; version of the odiff binary that ran
+the comparison, or \code{NA} if unknown.}
 \item{diff_cols}{Integer vector of column numbers with differences, or
 \code{NULL}. Only present when \code{diff_cols = TRUE}.}
 \item{params}{Named list of the effective comparison parameters
@@ -135,7 +137,26 @@ whatever the odiff version. With \code{fail_on_layout = FALSE}, odiff >= 4.3.5
 counts the pixels outside the shared area as different, and those counts
 are kept; odiff < 4.3.5 compares only the shared area, so its counts are
 discarded (\code{NA}).
+
+odiff 4.3.0 to 4.3.3 can intermittently report images that differ as a
+match, which nothing in their output distinguishes from a real match.
+\code{odiff_run()} warns once per session when it finds one of these versions;
+use odiff 4.3.4 or later (4.5.0 or later is recommended).
 }
+\section{Transparency}{
+
+odiff composites each pixel onto a white background before comparing, so
+images are compared as they would look on white, not by their raw colour
+and alpha values. A fully transparent pixel matches opaque white whatever
+its colour, and a change in transparency alone is only detected when it
+changes how the pixel looks on white: an opaque white image matches a
+fully transparent black one, while opaque red differs from half-transparent
+red. This applies at any \code{threshold}, including 0. Plots rendered with the
+default \code{\link[=plot_options]{plot_options()}} have an opaque white background and are not
+affected. When transparency itself must match, also compare the decoded
+pixel values, e.g. with \code{png::readPNG()}.
+}
+
 \examples{
 \dontrun{
 # Basic comparison

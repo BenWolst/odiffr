@@ -14,6 +14,17 @@
   `approve_changes()` skips them unless selected, and `audit_record()` has
   columns for both parameters and warns when passes within tolerance are
   recorded without the limits used.
+* `odiff_run()` and the functions built on it warn, once per session, when
+  the odiff binary is version 4.3.0 to 4.3.3. These versions can
+  intermittently report images that differ as a match, with the same output
+  as a real match (odiff#169, fixed in odiff 4.3.4). Odiff 4.5.0 or later is
+  recommended.
+* `odiff_run()` results gain `odiff_version`, the version of the odiff binary
+  that ran the comparison.
+* `compare_images()` and the functions built on it document that odiff
+  compares images as they would look on a white background: a fully
+  transparent pixel matches opaque white, and a change in transparency alone
+  is only detected when it changes how the pixel looks on white.
 
 ## Bug fixes
 

@@ -71,6 +71,8 @@
 #'     \item{img2}{Character; path to second image.}
 #'     \item{diff_output}{Character or `NULL`; path to diff image if created.}
 #'     \item{duration}{Numeric; time elapsed in seconds.}
+#'     \item{odiff_version}{Character; version of the odiff binary that ran
+#'       the comparison, or `NA` if unknown.}
 #'     \item{diff_cols}{Integer vector of column numbers with differences, or
 #'       `NULL`. Only present when `diff_cols = TRUE`.}
 #'     \item{params}{Named list of the effective comparison parameters
@@ -96,6 +98,13 @@
 #' counts the pixels outside the shared area as different, and those counts
 #' are kept; odiff < 4.3.5 compares only the shared area, so its counts are
 #' discarded (`NA`).
+#'
+#' odiff 4.3.0 to 4.3.3 can intermittently report images that differ as a
+#' match, which nothing in their output distinguishes from a real match.
+#' `odiff_run()` warns once per session when it finds one of these versions;
+#' use odiff 4.3.4 or later (4.5.0 or later is recommended).
+#'
+#' @inheritSection compare_images Transparency
 #'
 #' @seealso [compare_images()] for a higher-level interface,
 #'   [ignore_region()] for creating ignore regions.
@@ -138,6 +147,7 @@ odiff_run <- function(img1, img2,
                       diff_cols = FALSE) {
   # Find odiff binary
   odiff_path <- find_odiff()
+  warn_false_match_odiff()
 
   # Validate inputs
   img1 <- .validate_image_path(img1, "img1")
@@ -246,6 +256,7 @@ odiff_run <- function(img1, img2,
   parsed$img2 <- img2
   parsed$diff_output <- diff_output
   parsed$duration <- duration
+  parsed$odiff_version <- odiff_version()
 
   # Check if diff file was created
   if (!is.null(diff_output) && !file.exists(diff_output)) {

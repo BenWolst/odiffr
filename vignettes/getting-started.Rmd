@@ -49,6 +49,12 @@ needed (for example, by `compare_images()`). It never prompts or downloads
 anything in non-interactive sessions, tests, R Markdown documents or
 `R CMD check`; set `options(odiffr.ask_install = FALSE)` to turn the offer off.
 
+Odiff 4.5.0 or later is recommended. Avoid Odiff 4.3.0 to 4.3.3: they can
+intermittently report images that differ as a match, with the same output as
+a real match ([odiff#169](https://github.com/dmtrKovalenko/odiff/pull/169),
+fixed in 4.3.4). Odiffr warns once per session when it finds one of these
+versions.
+
 Alternatively, install Odiff system-wide:
 
 ```bash
@@ -135,6 +141,22 @@ result <- compare_images("img1.png", "img2.png",
     ignore_region(x1 = 0, y1 = 900, x2 = 1920, y2 = 1080) # Footer
   )
 )
+```
+
+### Transparency
+
+Odiff composites each pixel onto a white background before comparing, so
+images are compared as they would look on white rather than by their raw
+colour and alpha values. A fully transparent pixel matches opaque white
+whatever its colour, and a change in transparency alone is only detected when
+it changes how the pixel looks on white. This holds at any threshold, even
+`threshold = 0`. Plots rendered by odiffr have an opaque white background by
+default and are not affected. When transparency itself must match, also
+compare the decoded pixel values:
+
+```{r eval=FALSE}
+compare_images("logo_old.png", "logo_new.png", threshold = 0)$match &&
+  identical(png::readPNG("logo_old.png"), png::readPNG("logo_new.png"))
 ```
 
 ## Batch Processing
@@ -668,7 +690,8 @@ comparison.
 Odiffr is designed for validated pharmaceutical/clinical research:
 
 1. **Pinnable**: Lock to a specific validated binary with `options(odiffr.path = ...)`
-2. **Auditable**: Use `odiff_version()` to document binary version for audit trails
+2. **Auditable**: Use `odiff_version()` to document binary version for audit
+   trails; `odiff_run()` results also record the version in `odiff_version`
 3. **Base R core**: Zero external runtime dependencies for core functions
 
 ```{r eval=FALSE}

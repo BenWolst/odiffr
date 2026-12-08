@@ -74,6 +74,18 @@
 #' hides such changes, so it is best kept for comparisons across
 #' environments, with exact matching elsewhere.
 #'
+#' @section Transparency:
+#' odiff composites each pixel onto a white background before comparing, so
+#' images are compared as they would look on white, not by their raw colour
+#' and alpha values. A fully transparent pixel matches opaque white whatever
+#' its colour, and a change in transparency alone is only detected when it
+#' changes how the pixel looks on white: an opaque white image matches a
+#' fully transparent black one, while opaque red differs from half-transparent
+#' red. This applies at any `threshold`, including 0. Plots rendered with the
+#' default [plot_options()] have an opaque white background and are not
+#' affected. When transparency itself must match, also compare the decoded
+#' pixel values, e.g. with `png::readPNG()`.
+#'
 #' @seealso [odiff_run()] for the low-level interface,
 #'   [ignore_region()] for creating ignore regions.
 #'
@@ -280,6 +292,8 @@ compare_images <- function(img1, img2,
 #' @seealso [summary.odiffr_batch()] for summarizing batch results,
 #'   [compare_image_dirs()] for directory-based comparison.
 #'
+#' @inheritSection compare_images Transparency
+#'
 #' @export
 #'
 #' @examples
@@ -450,6 +464,10 @@ compare_images_batch <- function(pairs, diff_dir = NULL, parallel = FALSE, ...) 
     return(.as_odiffr_batch(list()))
   }
 
+  # Warn here rather than in the comparisons: warnings from parallel workers
+  # are lost, and forked workers inherit that the warning was given
+  warn_false_match_odiff()
+
   # Create diff directory if needed
   if (!is.null(diff_dir) && !dir.exists(diff_dir)) {
     dir.create(diff_dir, recursive = TRUE)
@@ -588,6 +606,8 @@ compare_images_batch <- function(pairs, diff_dir = NULL, parallel = FALSE, ...) 
 #'
 #' @seealso [compare_images_batch()] for comparing explicit pairs,
 #'   [compare_images()] for single comparisons.
+#'
+#' @inheritSection compare_images Transparency
 #'
 #' @export
 #'

@@ -61,6 +61,8 @@
 #' @seealso [compare_images()] for the underlying comparison function,
 #'   [ignore_region()] for excluding regions from comparison.
 #'
+#' @inheritSection compare_images Transparency
+#'
 #' @export
 #' @rdname expect_images
 #'

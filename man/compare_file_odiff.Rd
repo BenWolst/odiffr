@@ -95,6 +95,20 @@ warning to the test results) such as
 is shown.
 }
 
+\section{Transparency}{
+
+odiff composites each pixel onto a white background before comparing, so
+images are compared as they would look on white, not by their raw colour
+and alpha values. A fully transparent pixel matches opaque white whatever
+its colour, and a change in transparency alone is only detected when it
+changes how the pixel looks on white: an opaque white image matches a
+fully transparent black one, while opaque red differs from half-transparent
+red. This applies at any \code{threshold}, including 0. Plots rendered with the
+default \code{\link[=plot_options]{plot_options()}} have an opaque white background and are not
+affected. When transparency itself must match, also compare the decoded
+pixel values, e.g. with \code{png::readPNG()}.
+}
+
 \examples{
 \dontrun{
 test_that("exported chart is stable", {
