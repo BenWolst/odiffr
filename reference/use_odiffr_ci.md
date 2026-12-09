@@ -76,7 +76,7 @@ use_odiffr_ci()
 dir <- tempfile()
 dir.create(dir)
 path <- use_odiffr_ci(file.path(dir, ".github", "workflows", "odiffr.yaml"))
-#> Wrote GitHub Actions workflow: /tmp/RtmpIaIBy0/file1cd16449a903/.github/workflows/odiffr.yaml
+#> Wrote GitHub Actions workflow: /tmp/RtmpqywoO4/file1e7575cd4814/.github/workflows/odiffr.yaml
 #> Next steps:
 #>   - Commit it and push to GitHub to run your tests with odiff.
 #>   - Commit your image snapshots (tests/testthat/_snaps/), recorded on Linux or with a tolerant preset.

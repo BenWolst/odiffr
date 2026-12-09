@@ -1,5 +1,99 @@
 # Changelog
 
+## odiffr (development version)
+
+- With odiff 4.5.1 or later, the `"screenshot"` and `"cross_platform"`
+  presets (and `antialiasing = TRUE`) excuse fewer pixels as
+  anti-aliasing, following a fix in odiff’s anti-aliasing detection
+  (odiff#188): a sub-pixel shift of a shape with a thin border can leave
+  a few differing pixels. Add `max_diff_pixels` to accept them. The
+  [`odiff_preset()`](https://benwolst.github.io/odiffr/reference/odiff_preset.md)
+  documentation describes the change.
+- The warning about odiff 4.3.0 to 4.3.3 now has class
+  `odiffr_false_match_warning`, so code that does not rely on odiff’s
+  verdict, such as code that only draws a diff image, can muffle it.
+
+## odiffr 0.7.0
+
+CRAN release: 2026-12-08
+
+### Breaking changes
+
+- odiffr now requires R \>= 4.2.0 (previously 4.1.0). ggplot2, used for
+  plot comparisons and snapshots, needs S7, which requires R 4.2.0, so R
+  4.1 could no longer install the packages odiffr is tested with.
+
+### New features
+
+- [`compare_images()`](https://benwolst.github.io/odiffr/reference/compare_images.md)
+  gains `max_diff_percent` and `max_diff_pixels`, an opt-in image-level
+  tolerance: a pixel difference up to the limit passes, with
+  `match = TRUE` and the new `reason = "within-tolerance"`, while
+  `diff_count` and `diff_percentage` still record it. Images of
+  different sizes never pass.
+  [`expect_images_match()`](https://benwolst.github.io/odiffr/reference/expect_images.md),
+  [`expect_snapshot_image()`](https://benwolst.github.io/odiffr/reference/expect_snapshot_image.md)
+  and
+  [`compare_file_odiff()`](https://benwolst.github.io/odiffr/reference/compare_file_odiff.md)
+  have the same arguments, and the batch, directory, PDF and
+  [`snapshot_report()`](https://benwolst.github.io/odiffr/reference/snapshot_report.md)
+  functions accept them through `...`. Within-tolerance snapshots keep
+  their original baseline.
+  [`summary()`](https://rdrr.io/r/base/summary.html) and
+  [`batch_markdown()`](https://benwolst.github.io/odiffr/reference/batch_markdown.md)
+  report how many passes were within tolerance,
+  [`approve_changes()`](https://benwolst.github.io/odiffr/reference/approve_changes.md)
+  skips them unless selected, and
+  [`audit_record()`](https://benwolst.github.io/odiffr/reference/audit_record.md)
+  has columns for both parameters and warns when passes within tolerance
+  are recorded without the limits used.
+- [`odiff_run()`](https://benwolst.github.io/odiffr/reference/odiff_run.md)
+  and the functions built on it warn, once per session, when the odiff
+  binary is version 4.3.0 to 4.3.3. These versions can intermittently
+  report images that differ as a match, with the same output as a real
+  match (odiff#169, fixed in odiff 4.3.4). Odiff 4.5.0 or later is
+  recommended.
+- [`odiff_run()`](https://benwolst.github.io/odiffr/reference/odiff_run.md)
+  results gain `odiff_version`, the version of the odiff binary that ran
+  the comparison.
+- [`compare_images()`](https://benwolst.github.io/odiffr/reference/compare_images.md)
+  and the functions built on it document that odiff compares images as
+  they would look on a white background: a fully transparent pixel
+  matches opaque white, and a change in transparency alone is only
+  detected when it changes how the pixel looks on white.
+- The documentation of `threshold` and `antialiasing` now explains what
+  they ignore: `threshold` is a per-pixel colour tolerance under which
+  changed pixels are not counted at all (at the default 0.1, a grey
+  change of up to 26 levels, or a hairline added to a plot), and
+  `antialiasing = TRUE` can also skip part of a real change.
+
+### Bug fixes
+
+- Images of different dimensions are now reported as
+  `reason = "layout-diff"` on every odiff version, also with
+  `fail_on_layout = FALSE`. With odiff \>= 4.3.5 they were reported as
+  `"pixel-diff"`; they keep their pixel counts, which failure messages,
+  JUnit output and `print(summary())` now show.
+- `diff_percentage` is now computed from `diff_count` rather than taken
+  from odiff’s output, which is rounded to 2 decimal places. A handful
+  of differing pixels in a large image previously gave a failing
+  comparison with `diff_percentage = 0`.
+- With `fail_on_layout = FALSE` (the default for
+  [`compare_images()`](https://benwolst.github.io/odiffr/reference/compare_images.md)
+  and the batch, directory and PDF functions), odiff \< 4.3.5 only
+  compares the area that differently sized images share, so a larger new
+  image with a small content change was reported as a tiny pixel
+  difference. Such comparisons are now reported as
+  `reason = "layout-diff"`, as a size change with no content change
+  already was. odiff \>= 4.3.5 counts the pixels outside the shared area
+  as different and is unaffected (previously odiffr applied its size
+  check up to odiff 4.5.0).
+- On odiff \< 4.3.5, a PNG and an image in another format with the same
+  dimensions are no longer reported as a layout difference.
+- Percentages in messages, summaries and reports are no longer rounded
+  to 0% when some pixels (or comparisons) differ, or to 100% when not
+  all do. They are shown as, for example, `<0.01%` and `>99.9%`.
+
 ## odiffr 0.6.0
 
 CRAN release: 2026-10-05

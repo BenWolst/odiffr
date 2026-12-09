@@ -83,7 +83,8 @@ compare_dirs_report(
 
   Additional arguments passed to
   [`compare_image_dirs()`](https://benwolst.github.io/odiffr/reference/compare_image_dirs.md)
-  (e.g. `threshold`, `antialiasing`, `pattern`, `recursive`).
+  (e.g. `threshold`, `antialiasing`, `pattern`, `recursive`, or
+  `max_diff_percent` for an image-level tolerance).
 
 ## Value
 

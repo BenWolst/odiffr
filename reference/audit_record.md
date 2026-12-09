@@ -60,6 +60,13 @@ audit_record(
   and batch results do not, so pass the parameters used here to record
   them; otherwise they are recorded as unknown (`null` in JSON, `NA` in
   CSV).
+  [`odiff_run()`](https://benwolst.github.io/odiffr/reference/odiff_run.md)
+  results never include the tolerance parameters (`max_diff_percent`,
+  `max_diff_pixels`), which are applied by
+  [`compare_images()`](https://benwolst.github.io/odiffr/reference/compare_images.md);
+  pass them in `params` to record them. A warning is given when
+  comparisons passed within a tolerance but `params` records neither
+  limit.
 
 ## Value
 
@@ -164,8 +171,8 @@ normalised file path is returned invisibly instead.
 
 - reason:
 
-  Character; `"match"`, `"pixel-diff"`, `"layout-diff"`, `"error"` or
-  `"missing"`.
+  Character; `"match"`, `"pixel-diff"`, `"layout-diff"`, `"error"`,
+  `"missing"` or `"within-tolerance"`.
 
 - diff_count:
 
@@ -190,8 +197,9 @@ columns, preceded by the header fields repeated on every row (except
 `params`) and followed by one `param_<name>` column per parameter. The
 standard parameters (`threshold`, `antialiasing`, `fail_on_layout`,
 `ignore_regions`, `diff_mask`, `diff_overlay`, `diff_color`,
-`reduce_ram`, `enable_asm`) always have a column (`NA` when unknown);
-other parameters passed in `params` are added after them.
+`reduce_ram`, `enable_asm`, `max_diff_percent`, `max_diff_pixels`)
+always have a column (`NA` when unknown); other parameters passed in
+`params` are added after them.
 
 ## See also
 

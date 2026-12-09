@@ -51,6 +51,12 @@ An `odiffr_batch_summary` object with the following components:
 
   Number of non-matching image pairs.
 
+- tolerated:
+
+  Number of passing comparisons that differ within a tolerance
+  (`reason = "within-tolerance"`, see
+  [`compare_images()`](https://benwolst.github.io/odiffr/reference/compare_images.md)).
+
 - pass_rate:
 
   Proportion of passing comparisons (0 to 1), or `NA` for an empty batch

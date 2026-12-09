@@ -67,7 +67,8 @@ snapshot_report(
   [`compare_images()`](https://benwolst.github.io/odiffr/reference/compare_images.md)
   (and from there to
   [`odiff_run()`](https://benwolst.github.io/odiffr/reference/odiff_run.md)),
-  e.g. `ignore_regions`.
+  e.g. `ignore_regions` or `max_diff_percent`. Use the settings of the
+  tests that produced the snapshots.
 
 - images:
 

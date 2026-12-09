@@ -66,7 +66,9 @@ compare_pdf_dirs(
   Additional arguments passed to
   [`compare_pdfs()`](https://benwolst.github.io/odiffr/reference/compare_pdfs.md)
   (e.g. `threshold`, `antialiasing`, `ignore_regions`,
-  `fail_on_layout`).
+  `fail_on_layout`). Use `max_diff_percent` or `max_diff_pixels` for an
+  image-level tolerance, see
+  [`compare_images()`](https://benwolst.github.io/odiffr/reference/compare_images.md).
 
 ## Value
 

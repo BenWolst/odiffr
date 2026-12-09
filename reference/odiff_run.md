@@ -45,17 +45,24 @@ odiff_run(
 
 - threshold:
 
-  Numeric; colour difference threshold between 0.0 and 1.0. Lower values
-  are more precise. Default is 0.1.
+  Numeric; per-pixel colour difference threshold between 0.0 and 1.0.
+  Lower values are more precise. Default is 0.1. Pixels that differ by
+  less are not counted, even if they changed; use 0 to count every
+  changed pixel. See "Threshold and antialiasing".
 
 - antialiasing:
 
-  Logical; if `TRUE`, ignore antialiased pixels. Default is `FALSE`.
+  Logical; if `TRUE`, ignore pixels that odiff judges to be
+  antialiasing, which can include parts of real changes. Default is
+  `FALSE`.
 
 - fail_on_layout:
 
   Logical; if `TRUE`, fail immediately if images have different
-  dimensions. Default is `FALSE`.
+  dimensions. Default is `FALSE`. Images of different dimensions never
+  match and are reported as `"layout-diff"` either way; `TRUE` stops
+  odiff at the size check, while `FALSE` also gives pixel counts and a
+  diff image where odiff can (odiff \>= 4.3.5).
 
 - diff_mask:
 
@@ -127,7 +134,8 @@ A list with the following components:
 - diff_count:
 
   Integer; number of different pixels (`0` for a match), or `NA` if
-  unknown (layout difference or error).
+  unknown (an error, or a layout difference that odiff did not count;
+  see `fail_on_layout`).
 
 - diff_percentage:
 
@@ -172,6 +180,11 @@ A list with the following components:
 
   Numeric; time elapsed in seconds.
 
+- odiff_version:
+
+  Character; version of the odiff binary that ran the comparison, or
+  `NA` if unknown.
+
 - diff_cols:
 
   Integer vector of column numbers with differences, or `NULL`. Only
@@ -193,8 +206,69 @@ flag. For odiff \< 4.1.1, odiffr ignores `enable_asm` with a warning.
 Behaviour on unsupported CPUs is determined by odiff itself.
 
 odiff is always invoked with `--parsable-stdout`, and its
-machine-readable output is parsed to fill `diff_count`,
-`diff_percentage`, `diff_lines` and `diff_cols`.
+machine-readable output is parsed to fill `diff_count`, `diff_lines` and
+`diff_cols`. `diff_percentage` is computed from `diff_count` and the
+image dimensions, since odiff rounds it to 2 decimal places.
+
+Images of different dimensions are always reported as `"layout-diff"`,
+whatever the odiff version. With `fail_on_layout = FALSE`, odiff \>=
+4.3.5 counts the pixels outside the shared area as different, and those
+counts are kept; odiff \< 4.3.5 compares only the shared area, so its
+counts are discarded (`NA`).
+
+odiff 4.3.0 to 4.3.3 can intermittently report images that differ as a
+match, which nothing in their output distinguishes from a real match.
+`odiff_run()` warns once per session when it finds one of these
+versions; use odiff 4.3.4 or later (4.5.0 or later is recommended). The
+warning has class `odiffr_false_match_warning`, so code that does not
+rely on odiff's verdict (for example, when it only draws a diff image)
+can muffle it.
+
+## Threshold and antialiasing
+
+`threshold` is a per-pixel colour tolerance, not a share of pixels.
+odiff measures the difference between two pixels in the YIQ colour space
+and counts the pixel only if the difference is more than
+`35215 * threshold^2`, where 35215 is the difference between black and
+white. A pixel that changed by less is treated as unchanged, so a
+non-zero threshold can hide real changes. For a change in grey level the
+largest ignored change is about `264 * threshold` levels on the 0 to 255
+scale:
+
+|                   |                             |
+|-------------------|-----------------------------|
+| `threshold`       | Largest grey change ignored |
+| 0.1 (the default) | 26 levels                   |
+| 0.05              | 13 levels                   |
+| 0.01              | 2 levels                    |
+| 0                 | none                        |
+
+Brightness weighs more than hue, so a colour change can be ignored even
+when one channel changes more than that: at 0.1, a series colour changed
+from `#D95F02` to `#D96F02`, or a hairline added to a plot (drawn as
+faint grey pixels), counts no pixels at all. Use `threshold = 0` when
+every changed pixel must count, and `max_diff_percent` or
+`max_diff_pixels` to accept a limited number of changed pixels instead.
+
+`antialiasing = TRUE` also skips pixels that look like the smoothed
+edges of shapes and text. Real changes have such edges too: it can halve
+the pixels counted for a removed data point or a changed digit, and it
+skips some pixels of a flat colour change even with `threshold = 0`.
+
+## Transparency
+
+odiff composites each pixel onto a white background before comparing, so
+images are compared as they would look on white, not by their raw colour
+and alpha values. A fully transparent pixel matches opaque white
+whatever its colour, and a change in transparency alone is only detected
+when it changes how the pixel looks on white: an opaque white image
+matches a fully transparent black one, while opaque red differs from
+half-transparent red. This applies at any `threshold`, including 0.
+Plots rendered with the default
+[`plot_options()`](https://benwolst.github.io/odiffr/reference/plot_options.md)
+have an opaque white background and are not affected. When transparency
+itself must match, also compare the decoded pixel values, e.g. with
+[`png::readPNG()`](https://rdrr.io/pkg/png/man/readPNG.html).
 
 ## See also
 

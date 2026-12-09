@@ -82,7 +82,9 @@ compare_pdfs(
   [`compare_images()`](https://benwolst.github.io/odiffr/reference/compare_images.md)
   via
   [`compare_images_batch()`](https://benwolst.github.io/odiffr/reference/compare_images_batch.md),
-  e.g. `fail_on_layout = TRUE`.
+  e.g. `fail_on_layout = TRUE`. Use `max_diff_percent` or
+  `max_diff_pixels` for an image-level tolerance, see
+  [`compare_images()`](https://benwolst.github.io/odiffr/reference/compare_images.md).
 
 ## Value
 
@@ -103,7 +105,7 @@ PDF first, for example with LibreOffice
 (`soffice --headless --convert-to pdf file.rtf`).
 
 Pages are rendered with
-[`pdftools::pdf_convert()`](https://docs.ropensci.org/pdftools//reference/pdf_render_page.html)
+[`pdftools::pdf_convert()`](https://docs.ropensci.org/pdftools/reference/pdf_render_page.html)
 to files named `<pdf name>_p001.png`, `<pdf name>_p002.png`, ... in
 separate `baseline/` and `current/` directories. If `diff_dir` is
 `NULL`, they are written to a new directory inside
@@ -128,10 +130,10 @@ existing reasons, so that summaries and reports work unchanged:
 In both cases `img1`/`img2` point to the rendered page that exists and
 to the (nonexistent) path the other page would have had.
 
-Pages with different sizes (e.g. portrait versus landscape) are compared
-as images of different dimensions; by default odiff reports the
-differing pixels, and with `fail_on_layout = TRUE` such pages are
-reported with `reason = "layout-diff"`.
+Pages with different sizes (e.g. portrait versus landscape) are reported
+with `reason = "layout-diff"`. By default (`fail_on_layout = FALSE`)
+they also get pixel counts and a diff image where odiff can provide them
+(odiff \>= 4.3.5).
 
 An error is raised if a file does not exist or cannot be read as a PDF
 (for example a corrupt or password-protected file).

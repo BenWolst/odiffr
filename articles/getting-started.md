@@ -41,6 +41,13 @@ It never prompts or downloads anything in non-interactive sessions,
 tests, R Markdown documents or `R CMD check`; set
 `options(odiffr.ask_install = FALSE)` to turn the offer off.
 
+Odiff 4.5.0 or later is recommended. Avoid Odiff 4.3.0 to 4.3.3: they
+can intermittently report images that differ as a match, with the same
+output as a real match
+([odiff#169](https://github.com/dmtrKovalenko/odiff/pull/169), fixed in
+4.3.4). Odiffr warns once per session when it finds one of these
+versions.
+
 Alternatively, install Odiff system-wide:
 
 ``` bash
@@ -72,10 +79,10 @@ odiff_info()
 #> --------------------
 #> OS:       linux 
 #> Arch:     x64 
-#> Path:     /opt/hostedtoolcache/node/22.23.3/x64/lib/node_modules/odiff-bin/node_modules/@odiff/linux-x64/odiff 
-#> Version:  4.5.0 
+#> Path:     /opt/hostedtoolcache/node/22.23.5/x64/lib/node_modules/odiff-bin/node_modules/@odiff/linux-x64/odiff 
+#> Version:  4.5.1 
 #> Source:   system 
-#> Via npm:  /opt/hostedtoolcache/node/22.23.3/x64/lib/node_modules/odiff-bin/bin/odiff
+#> Via npm:  /opt/hostedtoolcache/node/22.23.5/x64/lib/node_modules/odiff-bin/bin/odiff
 ```
 
 ### Compare Images
@@ -113,8 +120,9 @@ result$diff_output
 
 ### Threshold
 
-The threshold parameter (0-1) controls colour sensitivity. Lower values
-are more precise:
+The threshold parameter (0-1) is a per-pixel colour tolerance: a pixel
+that changed by less than the threshold is not counted at all. Lower
+values are more precise:
 
 ``` r
 
@@ -123,7 +131,28 @@ result <- compare_images("img1.png", "img2.png", threshold = 0.01)
 
 # More lenient (ignore minor colour variations)
 result <- compare_images("img1.png", "img2.png", threshold = 0.2)
+
+# Count every changed pixel
+result <- compare_images("img1.png", "img2.png", threshold = 0)
 ```
+
+A non-zero threshold can hide real changes. Odiff compares pixels by
+their difference in the YIQ colour space, which weighs brightness more
+than hue. For a change in grey level, the largest change that is ignored
+is about `264 * threshold` levels on the 0 to 255 scale:
+
+| `threshold`       | Largest grey change ignored |
+|-------------------|-----------------------------|
+| 0.1 (the default) | 26 levels                   |
+| 0.05              | 13 levels                   |
+| 0.01              | 2 levels                    |
+| 0                 | none                        |
+
+At the default of 0.1, a series colour changed from `#D95F02` to
+`#D96F02`, or a hairline added to a plot (drawn as faint grey pixels),
+counts no pixels at all. When every changed pixel must count, use
+`threshold = 0`, and accept a limited number of changed pixels with
+`max_diff_percent` or `max_diff_pixels` instead.
 
 ### Antialiasing
 
@@ -133,6 +162,11 @@ Ignore antialiased pixels that often differ between renders:
 
 result <- compare_images("img1.png", "img2.png", antialiasing = TRUE)
 ```
+
+Real changes have antialiased edges too, so this also hides part of
+them: it can halve the pixels counted for a removed data point or a
+changed digit, and it skips some pixels of a flat colour change even
+with `threshold = 0`.
 
 ### Ignore Regions
 
@@ -147,6 +181,23 @@ result <- compare_images("img1.png", "img2.png",
     ignore_region(x1 = 0, y1 = 900, x2 = 1920, y2 = 1080) # Footer
   )
 )
+```
+
+### Transparency
+
+Odiff composites each pixel onto a white background before comparing, so
+images are compared as they would look on white rather than by their raw
+colour and alpha values. A fully transparent pixel matches opaque white
+whatever its colour, and a change in transparency alone is only detected
+when it changes how the pixel looks on white. This holds at any
+threshold, even `threshold = 0`. Plots rendered by odiffr have an opaque
+white background by default and are not affected. When transparency
+itself must match, also compare the decoded pixel values:
+
+``` r
+
+compare_images("logo_old.png", "logo_new.png", threshold = 0)$match &&
+  identical(png::readPNG("logo_old.png"), png::readPNG("logo_new.png"))
 ```
 
 ## Batch Processing
@@ -743,7 +794,9 @@ Odiffr is designed for validated pharmaceutical/clinical research:
     `options(odiffr.path = ...)`
 2.  **Auditable**: Use
     [`odiff_version()`](https://benwolst.github.io/odiffr/reference/odiff_version.md)
-    to document binary version for audit trails
+    to document binary version for audit trails;
+    [`odiff_run()`](https://benwolst.github.io/odiffr/reference/odiff_run.md)
+    results also record the version in `odiff_version`
 3.  **Base R core**: Zero external runtime dependencies for core
     functions
 

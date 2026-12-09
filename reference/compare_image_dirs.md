@@ -55,7 +55,10 @@ compare_image_dirs(
 - ...:
 
   Additional arguments passed to
-  [`compare_images_batch()`](https://benwolst.github.io/odiffr/reference/compare_images_batch.md).
+  [`compare_images_batch()`](https://benwolst.github.io/odiffr/reference/compare_images_batch.md)
+  (and on to
+  [`compare_images()`](https://benwolst.github.io/odiffr/reference/compare_images.md)),
+  e.g. `max_diff_percent`.
 
 ## Value
 
@@ -86,6 +89,52 @@ An error is raised if `baseline_dir` contains no images matching
 Files that exist only in `current_dir` (not in `baseline_dir`) are not
 compared, but a message is emitted noting how many such files were
 found.
+
+## Threshold and antialiasing
+
+`threshold` is a per-pixel colour tolerance, not a share of pixels.
+odiff measures the difference between two pixels in the YIQ colour space
+and counts the pixel only if the difference is more than
+`35215 * threshold^2`, where 35215 is the difference between black and
+white. A pixel that changed by less is treated as unchanged, so a
+non-zero threshold can hide real changes. For a change in grey level the
+largest ignored change is about `264 * threshold` levels on the 0 to 255
+scale:
+
+|                   |                             |
+|-------------------|-----------------------------|
+| `threshold`       | Largest grey change ignored |
+| 0.1 (the default) | 26 levels                   |
+| 0.05              | 13 levels                   |
+| 0.01              | 2 levels                    |
+| 0                 | none                        |
+
+Brightness weighs more than hue, so a colour change can be ignored even
+when one channel changes more than that: at 0.1, a series colour changed
+from `#D95F02` to `#D96F02`, or a hairline added to a plot (drawn as
+faint grey pixels), counts no pixels at all. Use `threshold = 0` when
+every changed pixel must count, and `max_diff_percent` or
+`max_diff_pixels` to accept a limited number of changed pixels instead.
+
+`antialiasing = TRUE` also skips pixels that look like the smoothed
+edges of shapes and text. Real changes have such edges too: it can halve
+the pixels counted for a removed data point or a changed digit, and it
+skips some pixels of a flat colour change even with `threshold = 0`.
+
+## Transparency
+
+odiff composites each pixel onto a white background before comparing, so
+images are compared as they would look on white, not by their raw colour
+and alpha values. A fully transparent pixel matches opaque white
+whatever its colour, and a change in transparency alone is only detected
+when it changes how the pixel looks on white: an opaque white image
+matches a fully transparent black one, while opaque red differs from
+half-transparent red. This applies at any `threshold`, including 0.
+Plots rendered with the default
+[`plot_options()`](https://benwolst.github.io/odiffr/reference/plot_options.md)
+have an opaque white background and are not affected. When transparency
+itself must match, also compare the decoded pixel values, e.g. with
+[`png::readPNG()`](https://rdrr.io/pkg/png/man/readPNG.html).
 
 ## See also
 
