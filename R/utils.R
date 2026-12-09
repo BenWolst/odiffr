@@ -393,13 +393,17 @@ warn_false_match_odiff <- function(version = odiff_version()) {
     return(invisible(FALSE))
   }
   .odiffr_env$false_match_warned <- c(.odiffr_env$false_match_warned, version)
-  warning(
+  msg <- paste0(
     "odiff ", version, " can intermittently report images that differ as a ",
     "match (a bug in odiff 4.3.0 to 4.3.3, fixed in odiff 4.3.4; see ",
     odiff_false_match_url, "). Update odiff, e.g. with install_odiff(). ",
-    "(Shown once per session.)",
-    call. = FALSE
+    "(Shown once per session.)"
   )
+  # Classed, so callers that do not rely on odiff's verdict can muffle it
+  warning(structure(
+    class = c("odiffr_false_match_warning", "warning", "condition"),
+    list(message = msg, call = NULL)
+  ))
   invisible(TRUE)
 }
 

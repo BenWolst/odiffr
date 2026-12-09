@@ -449,9 +449,21 @@ test_that("presets pass anti-aliasing noise but catch real changes", {
   # ... but pass with "screenshot"
   expect_true(matches(base, shifted, "screenshot"))
   expect_true(matches(base, shifted_half, "screenshot"))
-  expect_true(matches(border, border_shifted, "screenshot"))
-  # A half-pixel shift of a bordered shape needs "cross_platform"
-  expect_true(matches(border, border_half, "cross_platform"))
+  # A half-pixel shift of a bordered shape needs "cross_platform". odiff
+  # 4.5.1 (#188) excuses fewer pixels as anti-aliasing, so there the
+  # sub-pixel shifts of a bordered shape leave a few pixels instead
+  if (.odiff_older_than("4.5.1")) {
+    expect_true(matches(border, border_shifted, "screenshot"))
+    expect_true(matches(border, border_half, "cross_platform"))
+  } else {
+    counted <- function(a, b, preset) {
+      p <- odiff_preset(preset)
+      compare_images(a, b, threshold = p$threshold,
+                     antialiasing = p$antialiasing)$diff_count
+    }
+    expect_lte(counted(border, border_shifted, "screenshot"), 10)
+    expect_lte(counted(border, border_half, "cross_platform"), 10)
+  }
 
   # Genuine changes fail with every preset
   for (preset in c("strict", "default", "screenshot", "cross_platform")) {
