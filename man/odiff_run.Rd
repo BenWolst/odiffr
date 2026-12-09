@@ -144,7 +144,9 @@ discarded (\code{NA}).
 odiff 4.3.0 to 4.3.3 can intermittently report images that differ as a
 match, which nothing in their output distinguishes from a real match.
 \code{odiff_run()} warns once per session when it finds one of these versions;
-use odiff 4.3.4 or later (4.5.0 or later is recommended).
+use odiff 4.3.4 or later (4.5.0 or later is recommended). The warning has
+class \code{odiffr_false_match_warning}, so code that does not rely on odiff's
+verdict (for example, when it only draws a diff image) can muffle it.
 }
 \section{Threshold and antialiasing}{
 

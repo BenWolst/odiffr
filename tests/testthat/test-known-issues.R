@@ -42,6 +42,19 @@ test_that("warn_false_match_odiff() warns once per version", {
   expect_false(warned)
 })
 
+test_that("the false-match warning has a class callers can muffle", {
+  local_reset_false_match_warning()
+
+  expect_warning(warn_false_match_odiff("4.3.2"),
+                 class = "odiffr_false_match_warning")
+
+  local_reset_false_match_warning()
+  expect_no_warning(withCallingHandlers(
+    warn_false_match_odiff("4.3.2"),
+    odiffr_false_match_warning = function(w) invokeRestart("muffleWarning")
+  ))
+})
+
 test_that("warn_false_match_odiff() is silent for other versions", {
   local_reset_false_match_warning()
 

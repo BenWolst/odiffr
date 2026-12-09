@@ -6,6 +6,9 @@
   sub-pixel shift of a shape with a thin border can leave a few differing
   pixels. Add `max_diff_pixels` to accept them. The `odiff_preset()`
   documentation describes the change.
+* The warning about odiff 4.3.0 to 4.3.3 now has class
+  `odiffr_false_match_warning`, so code that does not rely on odiff's
+  verdict, such as code that only draws a diff image, can muffle it.
 
 # odiffr 0.7.0
 
